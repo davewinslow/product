@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AdZen Pricing Intelligence Suite</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f9fb;padding:16px;min-height:100vh}
+  .card{background:#fff;border-radius:16px;border:1px solid #eee;box-shadow:0 1px 4px rgba(0,0,0,.06);padding:20px;margin-bottom:16px}
+  .grad-indigo{background:linear-gradient(135deg,#1e1b4b,#4c1d95);color:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+  .grad-purple{background:linear-gradient(135deg,#3b0764,#831843);color:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+  .grad-dark{background:linear-gradient(135deg,#0f172a,#1e1b4b);color:#fff;border-radius:16px;padding:20px;margin-bottom:16px}
+  .grad-green{background:linear-gradient(135deg,#064e3b,#134e4a);color:#fff;border-radius:16px;padding:20px}
+  .tabs{display:flex;gap:4px;background:#fff;padding:4px;border-radius:12px;border:1px solid #eee;box-shadow:0 1px 3px rgba(0,0,0,.05);margin-bottom:20px}
+  .tab{flex:1;padding:8px 4px;border-radius:9px;border:none;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;color:#888}
+  .tab.active{background:#4f46e5;color:#fff;box-shadow:0 1px 4px rgba(79,70,229,.3)}
+  .tab:hover:not(.active){color:#333}
+  .label-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .label-row label{font-size:12px;font-weight:500;color:#444}
+  .label-row span{font-size:12px;font-weight:700;color:#4f46e5}
+  input[type=range]{width:100%;accent-color:#4f46e5;margin-bottom:2px}
+  .range-hints{display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin-bottom:12px}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .metric{border-radius:12px;padding:12px}
+  .metric .mlabel{font-size:10px;font-weight:500;opacity:.7;margin-bottom:2px}
+  .metric .mval{font-size:18px;font-weight:800}
+  .metric .msub{font-size:10px;opacity:.55;margin-top:2px}
+  .m-indigo{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3}
+  .m-green{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+  .m-red{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+  .m-amber{background:#fffbeb;border:1px solid #fde68a;color:#92400e}
+  .m-purple{background:#faf5ff;border:1px solid #e9d5ff;color:#6b21a8}
+  .insight{border-radius:12px;padding:14px;font-size:12px;line-height:1.6}
+  .insight-indigo{background:#eef2ff;border:1px solid #c7d2fe;color:#312e81}
+  .insight-amber{background:#fffbeb;border:1px solid #fde68a;color:#78350f}
+  .insight-red{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d}
+  .insight-green{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+  .section-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#555;margin-bottom:14px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;padding:8px;font-size:10px;font-weight:600;color:#888;background:#f9fafb}
+  td{padding:8px;border-top:1px solid #f3f4f6;color:#374151}
+  td:nth-child(3){font-weight:700;color:#4f46e5}
+  .bar-row{margin-bottom:10px}
+  .bar-row .bar-label{display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px}
+  .bar-bg{height:8px;background:#f3f4f6;border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;transition:width .4s}
+  .signal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  @media(max-width:500px){.signal-grid{grid-template-columns:1fr}}
+  .signal-btn{text-align:left;padding:10px;border-radius:10px;border:1px solid #e5e7eb;background:#f9fafb;cursor:pointer;transition:all .2s;font-family:inherit}
+  .signal-btn:hover,.signal-btn.active{border-color:#a5b4fc;background:#eef2ff}
+  .signal-icon{font-size:18px;margin-bottom:4px}
+  .signal-name{font-size:11px;font-weight:600;color:#1f2937;line-height:1.3;margin-bottom:3px}
+  .signal-impact{font-size:10px;font-weight:700}
+  .imp-vh{color:#dc2626}.imp-h{color:#d97706}.imp-m{color:#2563eb}
+  .signal-detail{border-radius:10px;padding:12px;background:#eef2ff;border:1px solid #c7d2fe;font-size:12px;color:#312e81;line-height:1.5;margin-bottom:12px}
+  .phase{border-left:4px solid;border-radius:10px;padding:14px;margin-bottom:10px}
+  .phase-indigo{border-color:#6366f1;background:#eef2ff}
+  .phase-purple{border-color:#a855f7;background:#faf5ff}
+  .phase-pink{border-color:#ec4899;background:#fdf2f8}
+  .phase-rose{border-color:#f43f5e;background:#fff1f2}
+  .phase-orange{border-color:#f97316;background:#fff7ed}
+  .phase-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+  .phase-num{font-size:10px;font-weight:900;margin-right:6px}
+  .phase-title{font-size:13px;font-weight:700;color:#111}
+  .phase-timeline{font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;background:#fff;border:1px solid #d1d5db;color:#6b7280;white-space:nowrap}
+  .phase ul{list-style:none;padding:0}
+  .phase ul li{font-size:11px;color:#374151;padding:2px 0 2px 12px;position:relative;line-height:1.5}
+  .phase ul li::before{content:'';position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:99px}
+  .phase-indigo li::before{background:#6366f1}
+  .phase-purple li::before{background:#a855f7}
+  .phase-pink li::before{background:#ec4899}
+  .phase-rose li::before{background:#f43f5e}
+  .phase-orange li::before{background:#f97316}
+  .impact-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;text-align:center}
+  .impact-val{font-size:28px;font-weight:900;color:#6ee7b7}
+  .impact-label{font-size:11px;font-weight:600;opacity:.9;margin-top:4px}
+  .impact-sub{font-size:10px;opacity:.5;margin-top:2px}
+  .header-brand{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+  .brand-icon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:13px;flex-shrink:0}
+  .brand-name{font-weight:900;font-size:17px;color:#111;line-height:1}
+  .brand-sub{font-size:11px;color:#aaa;margin-top:2px}
+  .pnl-box{border-radius:10px;padding:14px;margin-top:14px}
+  .pnl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px}
+  .pnl-item .plabel{color:#6b7280;font-size:11px}
+  .pnl-item .pval{font-weight:700;font-size:14px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useMemo}=React;
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtUSD=(n,d=2)=>'$'+fmt(n,d);
+const fmtK=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1000?(n/1000).toFixed(0)+'K':n;
+
+function Slider({label,value,min,max,step,onChange,format,hint}){
+  return(
+    <div>
+      <div className="label-row"><label>{label}</label><span>{format?format(value):value}</span></div>
+      <input type="range" min={min} max={max} step={step} value={value} onChange={e=>onChange(Number(e.target.value))}/>
+      <div className="range-hints"><span>{format?format(min):min}</span>{hint&&<span style={{color:'#818cf8',fontStyle:'italic'}}>{hint}</span>}<span>{format?format(max):max}</span></div>
+    </div>
+  );
+}
+
+function Metric({label,value,sub,color='indigo'}){
+  return(
+    <div className={`metric m-${color}`}>
+      <div className="mlabel">{label}</div>
+      <div className="mval">{value}</div>
+      {sub&&<div className="msub">{sub}</div>}
+    </div>
+  );
+}
+
+function CPMFloor(){
+  const[imp,setImp]=useState(50000000);
+  const[infra,setInfra]=useState(0.18);
+  const[staff,setStaff]=useState(40000);
+  const[opex,setOpex]=useState(15000);
+  const[margin,setMargin]=useState(35);
+  const[ctr,setCtr]=useState(0.08);
+  const[cpc,setCpc]=useState(0.55);
+  const c=useMemo(()=>{
+    const infraT=(imp/1000)*infra;
+    const totalC=infraT+staff+opex;
+    const beC=(totalC/imp)*1000;
+    const floorC=beC/(1-margin/100);
+    const clicks=imp*(ctr/100);
+    const cpcRev=clicks*cpc;
+    const profit=cpcRev-totalC;
+    const cpmRev=(imp/1000)*floorC;
+    const cpmP=cpmRev-totalC;
+    return{infraT,totalC,beC,floorC,clicks,cpcRev,profit,cpmRev,cpmP,uplift:cpmRev-cpcRev};
+  },[imp,infra,staff,opex,margin,ctr,cpc]);
+  const losing=c.profit<0;
+  return(
+    <div>
+      <div className="grad-indigo">
+        <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',opacity:.6,marginBottom:4}}>AdZen Financial Snapshot</div>
+        <div style={{fontSize:22,fontWeight:900,marginBottom:4}}>CPM Floor Calculator</div>
+        <div style={{fontSize:12,opacity:.7}}>Find your break-even and recommended floor CPM to stop losing money on high-impression inventory.</div>
+      </div>
+      <div className="two-col">
+        <div className="card">
+          <div className="section-title">📦 Cost Inputs</div>
+          <Slider label="Monthly Impressions" value={imp} min={1e6} max={5e8} step={1e6} onChange={setImp} format={fmtK} hint="your volume"/>
+          <Slider label="Infra Cost per 1K Imps" value={infra} min={0.01} max={1} step={0.01} onChange={setInfra} format={v=>'$'+v.toFixed(2)} hint="serving+tracking"/>
+          <Slider label="Monthly Staff Cost" value={staff} min={5000} max={200000} step={1000} onChange={setStaff} format={fmtUSD}/>
+          <Slider label="Other Monthly OpEx" value={opex} min={1000} max={100000} step={500} onChange={setOpex} format={fmtUSD}/>
+          <Slider label="Target Gross Margin %" value={margin} min={10} max={70} step={1} onChange={setMargin} format={v=>v+'%'} hint="avg ~40%"/>
+        </div>
+        <div className="card">
+          <div className="section-title">🖱️ Current CPC Reality</div>
+          <Slider label="Current CTR %" value={ctr} min={0.01} max={2} step={0.01} onChange={setCtr} format={v=>v.toFixed(2)+'%'} hint="your avg"/>
+          <Slider label="Average CPC Rate" value={cpc} min={0.05} max={5} step={0.05} onChange={setCpc} format={v=>'$'+v.toFixed(2)}/>
+          <div className={`pnl-box ${losing?'insight-red':'insight-green'}`} style={{marginTop:14}}>
+            <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',marginBottom:8}}>{losing?'⚠️ Current Model: LOSING MONEY':'✅ Current Model: Profitable'}</div>
+            <div className="pnl-grid">
+              <div className="pnl-item"><div className="plabel">Monthly Clicks</div><div className="pval">{fmtK(Math.round(c.clicks))}</div></div>
+              <div className="pnl-item"><div className="plabel">CPC Revenue</div><div className="pval">{fmtUSD(c.cpcRev)}</div></div>
+              <div className="pnl-item"><div className="plabel">Total Cost</div><div className="pval">{fmtUSD(c.totalC)}</div></div>
+              <div className="pnl-item"><div className="plabel">Net Profit</div><div className="pval" style={{color:losing?'#dc2626':'#16a34a',fontSize:18}}>{fmtUSD(c.profit)}</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="card">
+        <div className="section-title">📊 CPM Floor Output</div>
+        <div className="metrics" style={{gridTemplateColumns:'1fr 1fr 1fr 1fr'}}>
+          <Metric label="Total Monthly Cost" value={fmtUSD(c.totalC)} sub="infra+staff+opex" color="indigo"/>
+          <Metric label="Break-Even CPM" value={fmtUSD(c.beC,3)} sub="zero margin" color="amber"/>
+          <Metric label="Recommended Floor CPM" value={fmtUSD(c.floorC,3)} sub={`at ${margin}% margin`} color="purple"/>
+          <Metric label="Revenue Uplift" value={fmtUSD(c.uplift)} sub="vs CPC-only" color={c.uplift>0?'green':'red'}/>
+        </div>
+        <div className="insight insight-indigo">
+          <strong>💡 AdZen Recommendation:</strong> Set your CPM floor at <strong>{fmtUSD(c.floorC,3)}</strong> per 1,000 impressions to hit <strong>{margin}% gross margin</strong>. Switching to CPM floor billing adds <strong>{fmtUSD(Math.abs(c.uplift))}/month</strong> {c.uplift>0?'in revenue':'— review your cost structure'}. Your break-even CPM is just <strong>{fmtUSD(c.beC,3)}</strong> — even a conservative rate protects your infrastructure costs.
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Hybrid(){
+  const[imp,setImp]=useState(50000000);
+  const[ctr,setCtr]=useState(0.08);
+  const[floor,setFloor]=useState(0.80);
+  const[bonus,setBonus]=useState(0.15);
+  const[share,setShare]=useState(65);
+  const c=useMemo(()=>{
+    const clicks=imp*(ctr/100);
+    const cpmR=(imp/1000)*floor;
+    const cpcR=clicks*bonus;
+    const total=cpmR+cpcR;
+    const eCPM=(total/imp)*1000;
+    const pub=total*(share/100);
+    const net=total-pub;
+    const cpcOnly=clicks*0.55;
+    return{clicks,cpmR,cpcR,total,eCPM,pub,net,cpcOnly,uplift:total-cpcOnly};
+  },[imp,ctr,floor,bonus,share]);
+  const barMax=Math.max(c.total,c.cpcOnly)*1.1;
+  const bars=[
+    {label:'CPM Floor Revenue',val:c.cpmR,color:'#6366f1'},
+    {label:'CPC Bonus Revenue',val:c.cpcR,color:'#a855f7'},
+    {label:'Total Hybrid Revenue',val:c.total,color:'#4f46e5',bold:true},
+    {label:'CPC-Only (comparison)',val:c.cpcOnly,color:'#f87171'},
+  ];
+  return(
+    <div>
+      <div className="grad-purple">
+        <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',opacity:.6,marginBottom:4}}>AdZen Revenue Model</div>
+        <div style={{fontSize:22,fontWeight:900,marginBottom:4}}>Hybrid CPM Floor + CPC Bonus Simulator</div>
+        <div style={{fontSize:12,opacity:.7}}>Model revenue and publisher payouts when you layer a CPM floor under CPC performance billing.</div>
+      </div>
+      <div className="two-col">
+        <div className="card">
+          <div className="section-title">⚙️ Campaign Parameters</div>
+          <Slider label="Monthly Impressions" value={imp} min={1e6} max={5e8} step={1e6} onChange={setImp} format={fmtK}/>
+          <Slider label="Average CTR %" value={ctr} min={0.01} max={3} step={0.01} onChange={setCtr} format={v=>v.toFixed(2)+'%'}/>
+          <Slider label="CPM Floor Rate" value={floor} min={0.1} max={5} step={0.05} onChange={setFloor} format={v=>'$'+v.toFixed(2)} hint="your floor"/>
+          <Slider label="CPC Bonus Rate" value={bonus} min={0.05} max={2} step={0.05} onChange={setBonus} format={v=>'$'+v.toFixed(2)} hint="per click"/>
+          <Slider label="Publisher Rev Share %" value={share} min={40} max={85} step={1} onChange={setShare} format={v=>v+'%'} hint="60–70% industry"/>
+        </div>
+        <div className="card">
+          <div className="section-title">📈 Revenue Breakdown</div>
+          {bars.map(b=>(
+            <div className="bar-row" key={b.label}>
+              <div className="bar-label">
+                <span style={{fontWeight:b.bold?700:400,color:b.bold?'#111':'#555'}}>{b.label}</span>
+                <span style={{fontWeight:b.bold?700:400}}>{fmtUSD(b.val)}</span>
+              </div>
+              <div className="bar-bg"><div className="bar-fill" style={{width:`${Math.min(100,(b.val/barMax)*100)}%`,background:b.color}}/></div>
+            </div>
+          ))}
+          <div className="metrics" style={{marginTop:14}}>
+            <Metric label="Effective CPM" value={fmtUSD(c.eCPM,3)} sub="blended rate" color="indigo"/>
+            <Metric label="Revenue Uplift vs CPC" value={fmtUSD(c.uplift)} sub="vs CPC-only" color={c.uplift>0?'green':'red'}/>
+            <Metric label="Publisher Payout" value={fmtUSD(c.pub)} sub={`${share}% rev share`} color="purple"/>
+            <Metric label="AdZen Net Revenue" value={fmtUSD(c.net)} sub={`${100-share}% retained`} color="green"/>
+          </div>
+        </div>
+      </div>
+      <div className="insight insight-amber">
+        <strong>🔑 Key Insight:</strong> At your current CTR of <strong>{ctr.toFixed(2)}%</strong>, the hybrid model generates <strong>{fmtUSD(c.uplift)} more/month</strong> than CPC-only. CPM floor contributes <strong>{((c.cpmR/c.total)*100).toFixed(0)}%</strong> of total hybrid revenue — this is your "insurance layer." Publishers earn a predictable <strong>{fmtUSD(c.pub)}/month</strong>, improving supply-side retention.
+      </div>
+    </div>
+  );
+}
+
+function ML(){
+  const[active,setActive]=useState(null);
+  const signals=[
+    {icon:'🕐',name:'Time of Day / Day of Week',impact:'High',imp:'imp-h',desc:'CTR on weekday mornings vs. weekend evenings can differ by 3–5x. Price impressions higher during high-engagement windows.'},
+    {icon:'📍',name:'Geo & Device Signals',impact:'High',imp:'imp-h',desc:'Mobile US traffic in high-income zip codes commands 2–4x the CPM of international or low-intent desktop traffic.'},
+    {icon:'🔁',name:'User Frequency & Recency',impact:'Medium',imp:'imp-m',desc:'First-time exposures have higher brand recall. Overexposed users (5+ impressions) have lower CTR and conversion probability.'},
+    {icon:'📰',name:'Content Category & Context',impact:'High',imp:'imp-h',desc:'Ads in finance, health, or tech content consistently outperform run-of-site placements by 60–120% CTR.'},
+    {icon:'🏆',name:'Advertiser Historical Perf.',impact:'Medium',imp:'imp-m',desc:'Advertisers with strong creative history get better placements and lower floor rates — incentivizing quality.'},
+    {icon:'📊',name:'Publisher Viewability Score',impact:'High',imp:'imp-h',desc:'Publishers with 70%+ viewability rates command premium CPM slots. Score each publisher and price accordingly.'},
+    {icon:'🎯',name:'Audience Segment Match',impact:'Very High',imp:'imp-vh',desc:'How closely does the impression match the advertiser\'s target audience? Higher match = higher predicted CTR = higher dynamic CPM.'},
+    {icon:'📉',name:'Real-Time Supply/Demand',impact:'Medium',imp:'imp-m',desc:'When advertiser demand exceeds available inventory, raise floor CPMs automatically. When supply exceeds demand, lower floors to fill.'},
+  ];
+  const phases=[
+    {n:'01',title:'Data Collection & Feature Engineering',time:'Month 1–2',cls:'phase-indigo',numCls:'text-indigo-700',items:['Tag every impression with 20+ signals (device, geo, time, context, user segment)','Build a unified event log: impression → click → conversion per session','Establish publisher viewability scores via IAS/DoubleVerify integration','Baseline CTR by segment — this becomes your pricing proxy']},
+    {n:'02',title:'Predictive CTR Scoring Model',time:'Month 2–4',cls:'phase-purple',items:['Train a gradient boosting model (XGBoost/LightGBM) to predict P(click) per impression','Inputs: all signals above. Output: predicted CTR score 0–1','Validate on holdout set — target AUC >0.72 for initial production','Refresh model weekly with latest performance data']},
+    {n:'03',title:'Dynamic CPM Pricing Engine',time:'Month 3–5',cls:'phase-pink',items:['Map predicted CTR scores to CPM tiers (Low / Mid / Premium / Premium+)','Formula: Dynamic CPM = Base Floor CPM × (1 + CTR Score Multiplier)','Set floor constraints: never price below break-even CPM','Build an A/B testing framework to validate pricing changes vs. control']},
+    {n:'04',title:'Real-Time Auction Integration',time:'Month 5–8',cls:'phase-rose',items:['Integrate dynamic CPMs into your SSP bid floor logic','Enable bid shading: adjust floor in real time based on demand signals','Publisher dashboard: show predicted CPM per placement so they optimize for quality','Advertiser dashboard: show predicted reach and performance at each CPM tier']},
+    {n:'05',title:'Feedback Loop & Optimization',time:'Month 8+',cls:'phase-orange',items:['Feed conversion data back into the CTR model for full-funnel optimization','Implement multi-armed bandit testing for new pricing strategies','Expand to contextual targeting for cookie-less environments','Build anomaly detection: flag sudden CTR drops as potential fraud']},
+  ];
+  return(
+    <div>
+      <div className="grad-dark">
+        <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',opacity:.6,marginBottom:4}}>AdZen Intelligence Layer</div>
+        <div style={{fontSize:22,fontWeight:900,marginBottom:4}}>ML-Driven Dynamic Pricing</div>
+        <div style={{fontSize:12,opacity:.7}}>A roadmap for moving AdZen from static CPM floors to a real-time, signal-driven pricing engine.</div>
+      </div>
+      <div className="card">
+        <div className="section-title">🧠 Pricing Tiers by Predicted CTR</div>
+        <table>
+          <thead><tr><th>Tier</th><th>Predicted CTR Range</th><th>Dynamic CPM</th><th>Example Context</th></tr></thead>
+          <tbody>
+            {[['🔴 Floor','< 0.05%','$0.50–$1.00','Run-of-site, low-intent'],['🟡 Standard','0.05–0.15%','$1.00–$2.50','Category-matched, avg device'],['🟢 Premium','0.15–0.40%','$2.50–$5.00','High-intent segment, strong context'],['💎 Premium+','> 0.40%','$5.00–$15.00+','Retargeting, high-value geo, finance/health']].map(([t,c,p,e])=>(
+              <tr key={t}><td>{t}</td><td style={{color:'#6b7280'}}>{c}</td><td>{p}</td><td style={{color:'#9ca3af',fontSize:11}}>{e}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="card">
+        <div className="section-title">📡 Key Pricing Signals — click to explore</div>
+        <div className="signal-grid">
+          {signals.map((s,i)=>(
+            <button key={i} className={`signal-btn${active===i?' active':''}`} onClick={()=>setActive(active===i?null:i)}>
+              <div className="signal-icon">{s.icon}</div>
+              <div className="signal-name">{s.name}</div>
+              <div className={`signal-impact ${s.imp}`}>Impact: {s.impact}</div>
+            </button>
+          ))}
+        </div>
+        {active!==null&&<div className="signal-detail"><strong>{signals[active].icon} {signals[active].name}:</strong> {signals[active].desc}</div>}
+      </div>
+      <div className="card">
+        <div className="section-title">🗺️ Implementation Roadmap</div>
+        {phases.map(p=>(
+          <div key={p.n} className={`phase ${p.cls}`}>
+            <div className="phase-header">
+              <div><span className="phase-num" style={{color:'inherit'}}>PHASE {p.n}</span><span className="phase-title">{p.title}</span></div>
+              <span className="phase-timeline">{p.time}</span>
+            </div>
+            <ul>{p.items.map((item,i)=><li key={i}>{item}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <div className="grad-green">
+        <div style={{fontSize:10,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.1em',opacity:.6,marginBottom:12}}>Expected Impact</div>
+        <div className="impact-grid">
+          {[['15–35%','Revenue per impression lift','vs. flat CPM pricing'],['40–60%','Reduction in underpriced inventory','floor protection'],['2–4x','Publisher CPM improvement','for premium placements']].map(([v,l,s])=>(
+            <div key={v}><div className="impact-val">{v}</div><div className="impact-label">{l}</div><div className="impact-sub">{s}</div></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const[tab,setTab]=useState(0);
+  const tabs=['CPM Floor','Hybrid Simulator','ML Pricing'];
+  return(
+    <div style={{maxWidth:860,margin:'0 auto'}}>
+      <div className="header-brand">
+        <div className="brand-icon">AZ</div>
+        <div><div className="brand-name">AdZen</div><div className="brand-sub">Pricing Intelligence Suite · adzen.ai</div></div>
+      </div>
+      <div className="tabs">
+        {tabs.map((t,i)=><button key={i} className={`tab${tab===i?' active':''}`} onClick={()=>setTab(i)}>{t}</button>)}
+      </div>
+      {tab===0&&<CPMFloor/>}
+      {tab===1&&<Hybrid/>}
+      {tab===2&&<ML/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
